@@ -1,0 +1,20 @@
+# Render Blueprint for the EmoGo backend (FastAPI + MongoDB Atlas).
+# Render -> New -> Blueprint -> pick this repository, then paste your Atlas connection string into MONGODB_URI.
+services:
+  - type: web
+    name: emogo-r14250002
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /healthz        # liveness only; /health also checks MongoDB and explains connection problems
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.9"
+      - key: MONGODB_URI
+        sync: false              # secret: pasted by hand in the Render dashboard, never stored in git
+      - key: MONGODB_DB
+        value: emogo
+      - key: DISPLAY_TZ
+        value: Asia/Taipei
