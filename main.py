@@ -701,25 +701,66 @@ def mood_chart(sentiments: list[dict]) -> str:
 
 
 PAGE_CSS = """
-:root{--bg:#f6f7f9;--card:#fff;--text:#1d2125;--muted:#5f6b76;--line:#e3e6ea;--accent:#2563eb;--ok:#1f8f4e;--bad:#c62828}
-@media (prefers-color-scheme:dark){:root{--bg:#111315;--card:#1b1e21;--text:#e8eaed;--muted:#9aa4ad;--line:#2c3136;--accent:#6ea0ff;--ok:#4cc27e;--bad:#ff6b6b}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif}
-main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.2rem;margin:0 0 12px}
-.muted{color:var(--muted)}a{color:var(--accent)}section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.card .n{font-size:2rem;font-weight:700}.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600}
-.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.no{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
-.dl{display:flex;flex-wrap:wrap;gap:8px}.btn{display:inline-block;padding:7px 12px;border:1px solid var(--line);border-radius:9px;text-decoration:none;background:var(--bg);font-weight:600;font-size:.9rem}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{color:var(--muted);font-weight:600}td.note{white-space:normal;min-width:180px}
-.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.vcard{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
-.vcard video{width:100%;aspect-ratio:9/16;max-height:280px;background:#000;display:block;object-fit:contain}.vcard div{padding:8px 10px;font-size:.85rem}
-#map{height:380px;border-radius:12px;border:1px solid var(--line)}.chart{width:100%;height:auto}.chart .grid{stroke:var(--line)}.chart .grid.v{stroke-dasharray:3 4}
-.chart .tick{fill:var(--muted);font-size:12px}.chart .line{fill:none;stroke:var(--muted);stroke-width:1.5}
-code{background:var(--bg);padding:1px 5px;border-radius:5px}
+/* Material 3 ("Google style") tokens, shared with the EmoGo app */
+:root{--bg:#f8fafd;--surface:#fff;--container:#f0f4f9;--high:#e9eef6;--text:#1f1f1f;--muted:#444746;--outline:#c4c7c5;--line:#e3e3e3;
+--primary:#0b57d0;--on-primary:#fff;--tonal:#d3e3fd;--on-tonal:#041e49;--ok:#188038;--bad:#d93025;--warn:#e37400}
+@media (prefers-color-scheme:dark){:root{--bg:#131314;--surface:#1e1f20;--container:#1e1f20;--high:#282a2c;--text:#e3e3e3;--muted:#c4c7c5;
+--outline:#444746;--line:#333537;--primary:#a8c7fa;--on-primary:#062e6f;--tonal:#004a77;--on-tonal:#c2e7ff;--ok:#6dd58c;--bad:#f2b8b5;--warn:#ffb870}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/20px Roboto,"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1px}
+a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}
+.appbar{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+.appbar .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.appbar h1{font-size:22px;line-height:28px;font-weight:400;margin:0}.appbar .sub{color:var(--muted);font-size:12px;line-height:16px}
+.appbar .sp{flex:1}.logo{width:40px;height:40px;flex:none}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
+h2{font-size:22px;line-height:28px;font-weight:400;margin:0 0 16px}
+.muted{color:var(--muted)}
+section{background:var(--surface);border-radius:16px;padding:20px;margin-top:16px;border:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--container);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.card .top{display:flex;align-items:center;gap:12px}.avatar{width:40px;height:40px;border-radius:50%;background:var(--tonal);display:grid;place-items:center;font-size:20px}
+.card .label{font-size:16px;line-height:24px;font-weight:500}.card .n{font-size:45px;line-height:52px;font-weight:400}
+.card .meta{color:var(--muted);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;border:1px solid}
+.chip:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.no{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.badge{display:inline-flex}
+.dl{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px;border-radius:999px;font-weight:500;font-size:14px;background:var(--tonal);color:var(--on-tonal)}
+.btn:hover{text-decoration:none;filter:brightness(.97)}.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn{white-space:nowrap}.btn.text{background:transparent;color:var(--primary);padding:0 12px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--container)}
+th{color:var(--muted);font-weight:500;font-size:12px;background:var(--container)}td.note{white-space:normal;min-width:180px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.vcard{border-radius:16px;overflow:hidden;background:var(--container)}
+.vcard video{width:100%;aspect-ratio:9/16;max-height:300px;background:#000;display:block;object-fit:contain}
+.vcard div{padding:10px 12px;font-size:13px}
+#map{height:380px;border-radius:12px;border:1px solid var(--line);margin-bottom:16px}
+.chart{width:100%;height:auto;margin-bottom:12px}.chart .grid{stroke:var(--line)}.chart .grid.v{stroke-dasharray:3 4}
+.chart .tick{fill:var(--muted);font-size:12px}.chart .line{fill:none;stroke:var(--outline);stroke-width:2}
+code{background:var(--container);padding:1px 6px;border-radius:6px;font-size:13px}
+.note-p{margin:12px 0 0;color:var(--muted)}
 """
+
+
+def _logo_svg() -> str:
+    """The EmoGo mark (same as the app icon): five mood-coloured arcs around a blue 'record' dot."""
+    colours = [c for _, (_, _, c) in sorted(MOODS.items(), reverse=True)]   # green → red
+    r, c = 15.0, 2 * 3.141592653589793 * 15.0
+    seg, gap = c / 5 - 4.2, 4.2
+    arcs = "".join(
+        f'<circle cx="20" cy="20" r="{r}" fill="none" stroke="{col}" stroke-width="5" stroke-linecap="round" '
+        f'stroke-dasharray="{seg:.2f} {c - seg:.2f}" stroke-dashoffset="{-(i * (seg + gap)) + c / 4 + c / 10:.2f}"/>'
+        for i, col in enumerate(colours))
+    return (f'<svg class="logo" viewBox="0 0 40 40" role="img" aria-label="EmoGo">{arcs}'
+            f'<circle cx="20" cy="20" r="6.5" fill="#0b57d0"/></svg>')
+
+
+LOGO_SVG = _logo_svg()
 
 
 @app.get("/export", response_class=HTMLResponse, tags=["export"], summary="Data-export dashboard (HTML)")
@@ -737,15 +778,17 @@ async def export_page(request: Request, db: DB, key: Guard):
     cards = []
     for kind in ("vlogs", "sentiments", "gps"):
         s = summary["types"][kind]
-        badge = ('<span class="badge ok">≥3 records &amp; span &gt; 12 h ✓</span>' if s["meets_requirement"]
-                 else '<span class="badge no">needs ≥3 records over &gt; 12 h</span>')
+        badge = ('<span class="chip badge ok">≥3 records &amp; span &gt; 12 h ✓</span>' if s["meets_requirement"]
+                 else '<span class="chip badge no">needs ≥3 records over &gt; 12 h</span>')
         first = local(dt.datetime.fromisoformat(s["first"])) if s["first"] else "—"
         last = local(dt.datetime.fromisoformat(s["last"])) if s["last"] else "—"
+        emoji, label = titles[kind].split(" ", 1)
         cards.append(
-            f'<div class="card"><div class="muted">{titles[kind]}</div><div class="n">{s["count"]}</div>'
-            f'<div class="muted">first {esc(first)}<br>last&nbsp; {esc(last)}<br>span <b>{s["span_hours"]:.1f} h</b></div>'
-            f'<div style="margin-top:8px">{badge}</div>'
-            f'<div class="dl" style="margin-top:10px"><a class="btn" href="/export/{kind}.csv{kq}">CSV</a>'
+            f'<div class="card"><div class="top"><div class="avatar">{emoji}</div><div class="label">{label}</div></div>'
+            f'<div class="n">{s["count"]}</div>'
+            f'<div class="meta">first {esc(first)}<br>last&nbsp; {esc(last)}<br>span <b>{s["span_hours"]:.1f} h</b></div>'
+            f'<div style="margin-top:6px">{badge}</div>'
+            f'<div class="dl" style="margin-top:8px"><a class="btn" href="/export/{kind}.csv{kq}">CSV</a>'
             f'<a class="btn" href="/export/{kind}.json{kq}">JSON</a></div></div>')
 
     # vlog cards
@@ -787,15 +830,16 @@ async def export_page(request: Request, db: DB, key: Guard):
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>EmoGo data export · {STUDENT_ID}</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<style>{PAGE_CSS}</style></head><body><main>
-<h1>EmoGo data export</h1>
-<div class="muted">Backend for the EmoGo experience-sampling app · {STUDENT_ID} · FastAPI {esc(APP_VERSION)} + MongoDB ·
-times shown in {esc(str(DISPLAY_TZ))} · generated {esc(now_local)}</div>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>{PAGE_CSS}</style></head><body>
+<header class="appbar"><div class="in">{LOGO_SVG}
+<div><h1>EmoGo data export</h1><div class="sub">{STUDENT_ID} · FastAPI {esc(APP_VERSION)} + MongoDB · times in {esc(str(DISPLAY_TZ))} · generated {esc(now_local)}</div></div>
+<div class="sp"></div><a class="btn text" href="/docs">API docs</a></div></header><main>
 <div class="cards">{"".join(cards)}</div>
 <section><h2>Download everything</h2><div class="dl">
 <a class="btn primary" href="/export/emogo_all.zip{kq}">⬇ All data (ZIP: 3 CSV + 3 JSON + every vlog video)</a>
 <a class="btn" href="/api/summary{kq}">summary JSON</a><a class="btn" href="/docs">API docs (Swagger)</a></div>
-<p class="muted" style="margin-bottom:0">Each record keeps the phone-side <code>recorded_at</code> (capture time) and the server-side
+<p class="note-p">Each record keeps the phone-side <code>recorded_at</code> (capture time) and the server-side
 <code>received_at</code>; records of one check-in share a <code>checkin_id</code>. Uploads are idempotent on <code>client_id</code>.</p></section>
 <section><h2>🎥 Vlogs ({len(vlogs)})</h2>{vlog_html}</section>
 <section><h2>😊 Sentiments ({len(sentiments)})</h2>{mood_chart(sentiments)}
@@ -817,9 +861,9 @@ times shown in {esc(str(DISPLAY_TZ))} · generated {esc(now_local)}</div>
   var map = L.map(el);
   L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}}).addTo(map);
   var latlngs = pts.map(function(p){{ return [p.lat, p.lng]; }});
-  if (latlngs.length > 1) L.polyline(latlngs, {{color: '#2563eb', weight: 2, opacity: 0.5}}).addTo(map);
+  if (latlngs.length > 1) L.polyline(latlngs, {{color: '#0b57d0', weight: 3, opacity: 0.55}}).addTo(map);
   pts.forEach(function(p, i){{
-    L.circleMarker([p.lat, p.lng], {{radius: 7, color: i === pts.length - 1 ? '#d7263d' : '#2563eb', fillOpacity: 0.7}})
+    L.circleMarker([p.lat, p.lng], {{radius: 7, color: i === pts.length - 1 ? '#d93025' : '#0b57d0', fillOpacity: 0.75}})
       .bindPopup('<b>' + p.t + '</b><br>' + p.lat.toFixed(6) + ', ' + p.lng.toFixed(6) + (p.acc != null ? '<br>±' + Math.round(p.acc) + ' m' : '') + '<br>' + p.src)
       .addTo(map);
   }});
